@@ -1,0 +1,40 @@
+# Auto-detect text files (normalize line endings)
+* text=auto
+
+# Force LF line endings on text source files
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+# Force CRLF on Windows-only files
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files — never diff/merge
+*.pdf binary
+*.pptx binary
+*.docx binary
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.svg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.db binary
+*.sqlite binary
+*.zip binary
+*.tar binary
+*.gz binary

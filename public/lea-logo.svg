@@ -1,0 +1,14 @@
+<svg width="120" height="40" viewBox="0 0 120 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="leaGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5C77A"/>
+      <stop offset="100%" stop-color="#A07F2C"/>
+    </linearGradient>
+  </defs>
+  <!-- Monogram circle -->
+  <circle cx="20" cy="20" r="18" fill="#0F1E3D" stroke="url(#leaGoldGrad)" stroke-width="1.5"/>
+  <text x="20" y="26" font-family="Georgia, serif" font-size="18" font-weight="700" fill="url(#leaGoldGrad)" text-anchor="middle" letter-spacing="0.5">L</text>
+  <!-- Wordmark -->
+  <text x="46" y="18" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#0F1E3D" letter-spacing="2">LEA</text>
+  <text x="46" y="32" font-family="Arial, sans-serif" font-size="9" font-weight="400" fill="#C9A14A" letter-spacing="1.5">SPEAK FIRST™</text>
+</svg>

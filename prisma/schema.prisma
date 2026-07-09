@@ -1,0 +1,252 @@
+// LEA Speak First™ — Prisma schema
+// Bilingual FR/EN English training platform for Innova Leaply Startup
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================
+// ACCOUNTS
+// =====================================================
+
+model Admin {
+  id           String         @id @default(cuid())
+  code         String         @unique // e.g. "FORMATEUR-ALPHA"
+  name         String
+  email        String         @unique
+  passwordHash String         // plain for demo prototype; never do this in prod
+  role         AdminRole      @default(TEAM)
+  status       AdminStatus    @default(ACTIVE)
+  bio          String?
+  avatarColor  String         @default("#0F1E3D")
+  createdAt    DateTime       @default(now())
+
+  notes        Note[]
+  approvals    AdminApproval[]
+  evaluations  Evaluation[]
+  requests     AdminRequest[]  @relation("Requester")
+}
+
+enum AdminRole {
+  ALPHA   // First trainer (always present, cannot be removed)
+  BETA    // Second trainer (always present, cannot be removed)
+  TEAM    // Any additional trainer added via dual approval
+}
+
+enum AdminStatus {
+  ACTIVE
+  PENDING // for newly-requested accounts awaiting second approval
+}
+
+// Dual-approval workflow: when a student requests to become admin,
+// BOTH Alpha and Beta must approve before the new admin is activated.
+model AdminRequest {
+  id          String   @id @default(cuid())
+  requesterId String   @unique
+  requester   Admin    @relation("Requester", fields: [requesterId], references: [id])
+  reason      String
+  status      RequestStatus @default(PENDING)
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+
+  approvals   AdminApproval[]
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model AdminApproval {
+  id          String   @id @default(cuid())
+  requestId   String
+  request     AdminRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  adminId     String
+  admin       Admin    @relation(fields: [adminId], references: [id])
+  decision    ApprovalDecision
+  createdAt   DateTime @default(now())
+
+  @@unique([requestId, adminId]) // each admin approves/rejects only once per request
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+}
+
+// =====================================================
+// STUDENTS
+// =====================================================
+
+model Student {
+  id            String   @id @default(cuid())
+  code          String   @unique // e.g. "LEA-2025-001"
+  firstName     String
+  lastName      String
+  email         String   @unique
+  phone         String?
+  age           Int?
+  city          String?
+  occupation    String?
+  motivation    String?
+  // 2-step enrollment: learning profile
+  englishLevel  String   @default("A0")
+  learningGoal  String?
+  preferredTime String?
+  source        String?  // how they heard about LEA
+  consent       Boolean  @default(false)
+  // Lifecycle
+  enrolledAt    DateTime @default(now())
+  status        StudentStatus @default(ENROLLED)
+
+  attendance    Attendance[]
+  notes         Note[]
+  progress      Progress[]
+  evaluations   Evaluation[]
+}
+
+enum StudentStatus {
+  ENROLLED
+  ACTIVE
+  PAUSED
+  COMPLETED
+  WITHDRAWN
+}
+
+// =====================================================
+// CURRICULUM (reference data, seeded)
+// =====================================================
+
+model Session {
+  id              String   @id @default(cuid())
+  number          Int      @unique // 1-36
+  month           Int      // 1, 2, 3
+  week            Int      // 1-4 within month
+  dayLabel        String   // e.g. "Jour 1 — Lundi"
+  titleEn         String
+  titleFr         String
+  objectivesFr    String
+  objectivesEn    String
+  durationMin     Int      @default(120)
+  template        String   // "7-STEP" | "5-STEP"
+  themeFr         String?  // thematic thread for month-2 connectivity
+  themeEn         String?
+  connectsToFr    String?  // explicit link to a future session
+  connectsToEn    String?
+  whatsappFr      String
+  whatsappEn      String
+  keyVocab        String   // comma-separated
+  keyExpressions  String   // pipe-separated phrases
+  realLifeSimFr   String
+  realLifeSimEn   String
+
+  steps           SessionStep[]
+  attendance      Attendance[]
+  progress        Progress[]
+}
+
+model SessionStep {
+  id            String   @id @default(cuid())
+  sessionId     String
+  session       Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  stepIndex     Int      // 1-7 (or 1-5 for month 3)
+  stepName      String   // e.g. "Warm-Up"
+  startMin      Int      // minute offset from session start
+  endMin        Int
+  durationMin   Int
+  contentFr     String
+  contentEn     String
+  trainerNote   String?  // facilitation cue for the teacher
+  iconKey       String   @default("wave")
+
+  @@unique([sessionId, stepIndex])
+}
+
+// =====================================================
+// OPERATIONAL DATA
+// =====================================================
+
+model Attendance {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id])
+  status    AttendanceStatus @default(PRESENT)
+  note      String?
+  recordedAt DateTime @default(now())
+
+  @@unique([studentId, sessionId])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+model Progress {
+  id           String   @id @default(cuid())
+  studentId    String
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  sessionId    String
+  session      Session  @relation(fields: [sessionId], references: [id])
+  completed    Boolean  @default(false)
+  cecrlLevel   String?  // A0, A0+, A1-, A1
+  score        Int?     // 0-100
+  oralMinutes  Int?     @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([studentId, sessionId])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  adminId   String
+  admin     Admin    @relation(fields: [adminId], references: [id])
+  content   String
+  category  NoteCategory @default(GENERAL)
+  createdAt DateTime @default(now())
+}
+
+enum NoteCategory {
+  GENERAL
+  BEHAVIOR
+  PROGRESS
+  CONCERN
+  PRAISE
+}
+
+// =====================================================
+// EVALUATION (A0 → A1 rubric)
+// =====================================================
+
+model Evaluation {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  evaluatorId String
+  evaluator   Admin    @relation(fields: [evaluatorId], references: [id])
+  month       Int      // 1, 2, 3
+  // Rubric criteria scored 0-4 (0=not yet, 1=emerging, 2=developing, 3=competent, 4=fluent)
+  greet       Int      @default(0) // can greet & introduce
+  questions   Int      @default(0) // can ask/answer simple questions
+  routine     Int      @default(0) // can describe daily routine
+  family      Int      @default(0) // can talk about family
+  place       Int      @default(0) // can describe a place
+  abilities   Int      @default(0) // can express can/can't
+  conversation Int     @default(0) // 3-5 min conversation
+  presentation Int     @default(0) // 2-min oral presentation
+  overallFr   String?
+  overallEn   String?
+  createdAt   DateTime @default(now())
+}

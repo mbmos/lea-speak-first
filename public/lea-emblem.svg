@@ -1,0 +1,26 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldShine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5C77A"/>
+      <stop offset="50%" stop-color="#C9A14A"/>
+      <stop offset="100%" stop-color="#A07F2C"/>
+    </linearGradient>
+    <linearGradient id="navyDeep" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1F3260"/>
+      <stop offset="100%" stop-color="#0F1E3D"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer ring -->
+  <circle cx="100" cy="100" r="95" fill="url(#navyDeep)" stroke="url(#goldShine)" stroke-width="2"/>
+  <circle cx="100" cy="100" r="85" fill="none" stroke="url(#goldShine)" stroke-width="0.8" stroke-dasharray="2 4"/>
+  <!-- Speech bubble icon (speaking) -->
+  <path d="M 60 80 Q 60 65 75 65 L 125 65 Q 140 65 140 80 L 140 105 Q 140 120 125 120 L 95 120 L 80 135 L 84 120 L 75 120 Q 60 120 60 105 Z" fill="url(#goldShine)" opacity="0.95"/>
+  <!-- Sound waves inside bubble -->
+  <circle cx="90" cy="92" r="3" fill="#0F1E3D"/>
+  <path d="M 100 88 Q 105 92 100 96" stroke="#0F1E3D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M 108 84 Q 116 92 108 100" stroke="#0F1E3D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M 116 80 Q 128 92 116 104" stroke="#0F1E3D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- LEA monogram below -->
+  <text x="100" y="165" font-family="Georgia, serif" font-size="22" font-weight="700" fill="url(#goldShine)" text-anchor="middle" letter-spacing="3">LEA</text>
+  <text x="100" y="183" font-family="Arial, sans-serif" font-size="8" font-weight="500" fill="#E5DCC4" text-anchor="middle" letter-spacing="2.5">SPEAK FIRST™</text>
+</svg>
